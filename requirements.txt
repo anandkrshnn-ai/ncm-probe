@@ -1,0 +1,4 @@
+# TODO: exact versions from headline-run environment
+torch
+huggingface_hub
+omegaconf
