@@ -1,0 +1,16 @@
+name: mock-ci
+on: [push, pull_request]
+jobs:
+  mock-pipeline:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: {python-version: '3.12'}
+      - run: python -m src.load_seed --input seed.jsonl
+      - run: |
+          python -m src.ncm_generate --mock --limit 3 --output logs/skeletons.jsonl
+          python -m src.extract --mock --skeletons-in logs/skeletons.jsonl --output logs/extractions.jsonl
+          python -m src.execute --mock --extractions-in logs/extractions.jsonl --output logs/executions.jsonl
+          python -m src.assemble_logs --executions-in logs/executions.jsonl --output logs/logs.jsonl
+      - run: cargo run --bin score -- logs/logs.jsonl
